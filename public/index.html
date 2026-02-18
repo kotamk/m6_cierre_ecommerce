@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Pro - Academia Ilum</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .product-card { transition: transform 0.2s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        #mensaje-flotante { position: fixed; top: 20px; right: 20px; z-index: 1050; display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">🛒 Mi Tienda Geek</span>
+        </div>
+    </nav>
+
+    <div id="mensaje-flotante" class="alert alert-dismissible fade show" role="alert">
+        <span id="mensaje-texto"></span>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Catálogo de Productos</h2>
+                <hr>
+            </div>
+        </div>
+
+        <div id="lista-productos" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div class="col-12 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const listaDiv = document.getElementById('lista-productos');
+        const mensajeFlotante = document.getElementById('mensaje-flotante');
+        const mensajeTexto = document.getElementById('mensaje-texto');
+
+        // 1. Cargar productos al iniciar
+        async function cargarProductos() {
+            try {
+                const res = await fetch('/productos');
+                const productos = await res.json();
+                
+                listaDiv.innerHTML = ''; 
+
+                productos.forEach(p => {
+                    const col = document.createElement('div');
+                    col.className = 'col';
+                    col.innerHTML = `
+                        <div class="card h-100 product-card">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">${p.nombre}</h5>
+                                <p class="card-text text-muted small">ID: ${p.id}</p>
+                                <h4 class="text-success">$${p.precio.toLocaleString('es-CL')}</h4>
+                                <p class="badge ${p.stock > 0 ? 'bg-info' : 'bg-danger'}">Stock: ${p.stock}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0">
+                                <div class="input-group mb-3">
+                                    <span class="input-group-text">Cant.</span>
+                                    <input type="number" id="cant-${p.id}" class="form-control" value="1" min="1" max="${p.stock}">
+                                    <button class="btn btn-success" type="button" onclick="comprar('${p.id}')">
+                                        Comprar ahora
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    listaDiv.appendChild(col);
+                });
+            } catch (error) {
+                console.error("Error al cargar productos:", error);
+            }
+        }
+
+        // 2. Realizar compra
+        async function comprar(productoId) {
+            const cantidad = document.getElementById(`cant-${productoId}`).value;
+            const url = `/venta?productoId=${productoId}&cantidad=${cantidad}`;
+
+            try {
+                const res = await fetch(url, { method: 'POST' });
+                const data = await res.json();
+
+                if (res.ok) {
+                    mostrarAlerta(`✅ ${data.mensaje}. Stock actualizado.`, 'success');
+                    cargarProductos();
+                } else {
+                    mostrarAlerta(`❌ Error: ${data.error}`, 'danger');
+                }
+            } catch (error) {
+                mostrarAlerta('❌ Error de conexión', 'danger');
+            }
+        }
+
+        function mostrarAlerta(texto, tipo) {
+            mensajeTexto.textContent = texto;
+            mensajeFlotante.className = `alert alert-${tipo} alert-dismissible fade show`;
+            mensajeFlotante.style.display = 'block';
+            
+            setTimeout(() => {
+                mensajeFlotante.style.display = 'none';
+            }, 4000);
+        }
+
+        // Inicialización
+        cargarProductos();
+    </script>
+</body>
+</html>

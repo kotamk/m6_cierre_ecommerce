@@ -1,0 +1,14 @@
+[
+  {
+    "idVenta": "63e933e0-b52e-468f-9e9a-3e4928062c93",
+    "productoId": "a1b2c3d4-e5f6-7a8b-9c0d-112233445566",
+    "cantidad": 1,
+    "fecha": "2026-02-18T18:03:20.547Z"
+  },
+  {
+    "idVenta": "3bbd84c0-6a7f-4f71-a8e7-8a270b019f73",
+    "productoId": "a1b2c3d4-e5f6-7a8b-9c0d-112233445566",
+    "cantidad": 1,
+    "fecha": "2026-02-18T18:03:23.381Z"
+  }
+]
