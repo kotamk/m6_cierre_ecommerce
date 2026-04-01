@@ -1,4 +1,4 @@
-# 🛒 E-commerce Backend API - Módulo 6
+# 🛒 E-commerce Backend API
 
 Este proyecto es una API RESTful desarrollada con **Node.js** y **Express** que gestiona el backend de una tienda virtual. Permite administrar un catálogo de productos y registrar ventas con actualización automática de inventario, utilizando el sistema de archivos (File System) para la persistencia de datos.
 
